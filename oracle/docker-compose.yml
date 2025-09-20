@@ -1,0 +1,38 @@
+version: '3.8'
+
+services:
+  oracle-db:
+    image: container-registry.oracle.com/database/express:21.3.0-xe
+    ports:
+      - "1521:1521"
+      - "5500:5500"
+    environment:
+      ORACLE_PWD: oracle123
+      ORACLE_CHARACTERSET: AL32UTF8
+      ORACLE_EDITION: EXPRESS
+      #ORACLE_PDB: XEPDB1 
+    volumes:
+      - oracle-data:/opt/oracle/oradata
+      - ./init-scripts:/opt/oracle/scripts/startup
+    healthcheck:
+      test: ["CMD", "sqlplus", "-L", "system/oracle123@localhost:1521/XEPDB1 AS SYSDBA", "SELECT 1 FROM DUAL;"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 40s
+    networks:
+      - app-network
+    deploy:
+      resources:
+        limits:
+          memory: 2G  # Increased from 26M as Oracle XE requires at least 1GB
+        reservations:
+          memory: 1G  # Increased from 16M
+
+volumes:
+  oracle-data:
+    driver: local
+
+networks:
+  app-network:
+    driver: bridge

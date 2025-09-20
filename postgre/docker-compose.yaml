@@ -1,0 +1,85 @@
+version: '3.8'
+
+services:
+  # Development Database
+  postgres-dev:
+    image: postgres:latest
+    container_name: postgres-dev
+    environment:
+      POSTGRES_DB: dev_db
+      POSTGRES_USER: dev_user
+      POSTGRES_PASSWORD: dev_password
+      POSTGRES_ROOT_PASSWORD: dev_root_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-dev-data:/var/lib/postgresql/data
+      - ./init-scripts/init-dev.sql:/docker-entrypoint-initdb.d/init-dev.sql
+    networks:
+      - db-network
+    restart: unless-stopped
+    
+  # QA Database
+  postgres-qa:
+    image: postgres:latest
+    container_name: postgres-qa
+    environment:
+      POSTGRES_DB: qa_db
+      POSTGRES_USER: qa_user
+      POSTGRES_PASSWORD: qa_password
+      POSTGRES_ROOT_PASSWORD: qa_root_password
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres-qa-data:/var/lib/postgresql/data
+      - ./init-scripts/init-qa.sql:/docker-entrypoint-initdb.d/init-qa.sql
+    networks:
+      - db-network
+    restart: unless-stopped
+
+  # Production Database
+  postgres-prod:
+    image: postgres:latest
+    container_name: postgres-prod
+    environment:
+      POSTGRES_DB: prod_db
+      POSTGRES_USER: prod_user
+      POSTGRES_PASSWORD: prod_password
+      POSTGRES_ROOT_PASSWORD: prod_root_password
+    ports:
+      - "5434:5432"
+    volumes:
+      - postgres-prod-data:/var/lib/postgresql/data
+      - ./init-scripts/init-prod.sql:/docker-entrypoint-initdb.d/init-prod.sql
+    networks:
+      - db-network
+    restart: unless-stopped
+
+
+  # Dev Flexcube Database
+  postgres-flexcube-dev:
+    image: postgres:latest
+    container_name: postgres-flexcube-dev
+    environment:
+      POSTGRES_DB: dev_flexcube_db
+      POSTGRES_USER: dev_user
+      POSTGRES_PASSWORD: dev_password
+      POSTGRES_ROOT_PASSWORD: dev_root_password
+    ports:
+      - "5435:5432"
+    volumes:
+      - postgres-dev-data:/var/lib/postgresql/data
+      - ./init-scripts/init-dev.sql:/docker-entrypoint-initdb.d/init-dev.sql
+    networks:
+      - db-network
+    restart: unless-stopped
+
+volumes:
+  postgres-dev-data:
+  postgres-qa-data:
+  postgres-prod-data:
+  postgres-flexcube-data:
+
+networks:
+  db-network:
+    driver: bridge
